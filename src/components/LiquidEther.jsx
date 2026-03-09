@@ -40,19 +40,27 @@ const LiquidEther = ({
     const ctx = canvas.getContext('2d', { alpha: true })
     let animationId
 
+    // Helper function to get full document height - accessible throughout component
+    const getFullDocumentHeight = () => {
+      return Math.max(
+        document.documentElement.scrollHeight,
+        document.documentElement.offsetHeight,
+        document.body.scrollHeight,
+        document.body.offsetHeight,
+        window.innerHeight
+      )
+    }
+
     // Fix canvas sizing for crisp rendering and full document coverage
     const pixelRatio = window.devicePixelRatio || 1
     let resizeTimeout
+    
     const resizeCanvas = () => {
       clearTimeout(resizeTimeout)
       resizeTimeout = setTimeout(() => {
         const width = window.innerWidth
         // Use full document height, not just viewport
-        const height = Math.max(
-          document.documentElement.scrollHeight,
-          document.body.scrollHeight,
-          window.innerHeight
-        )
+        const height = getFullDocumentHeight()
         
         // Set actual canvas size accounting for pixel ratio
         canvas.width = width * pixelRatio
@@ -64,37 +72,57 @@ const LiquidEther = ({
         // Set CSS size to match display size - full document height
         canvas.style.width = width + 'px'
         canvas.style.height = height + 'px'
+        
+        // Update the container to full document height
+        const container = canvas.parentElement
+        if (container) {
+          container.style.height = height + 'px'
+          container.style.minHeight = height + 'px'
+        }
       }, 150)
     }
+    
+    // Initial resize
     resizeCanvas()
+    
+    // Resize on window resize
     window.addEventListener('resize', resizeCanvas, { passive: true })
+    
+    // Resize on scroll to handle dynamic content
     window.addEventListener('scroll', resizeCanvas, { passive: true })
+    
+    // Also watch for DOM changes that might affect document height
+    const resizeObserver = new ResizeObserver(() => {
+      resizeCanvas()
+    })
+    resizeObserver.observe(document.body)
+    resizeObserver.observe(document.documentElement)
 
-    // Adaptive particle count based on device capabilities - reduced for better performance
+    // Adaptive particle count - increased for more visual impact
     const isMobile = window.innerWidth < 768
     const isLowEnd = navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4
-    const particleCount = isMobile ? 10 : isLowEnd ? 15 : 20 // Reduced from 15/20/30
+    const particleCount = isMobile ? 25 : isLowEnd ? 40 : 60 // Increased for more visual presence
 
     // Initialize particles array
     const particles = []
 
-    // Use CSS size for particle initialization (not pixel ratio adjusted)
-    const displayWidth = window.innerWidth
-    const displayHeight = window.innerHeight
+    // Use full document dimensions for particle initialization
+    const initialWidth = window.innerWidth
+    const initialHeight = getFullDocumentHeight()
     
     for (let i = 0; i < particleCount; i++) {
       particles.push({
-        x: Math.random() * displayWidth,
-        y: Math.random() * displayHeight,
+        x: Math.random() * initialWidth,
+        y: Math.random() * initialHeight,
         vx: (Math.random() - 0.5) * 0.5,
         vy: (Math.random() - 0.5) * 0.5,
-        radius: Math.random() * 3 + 2,
+        radius: Math.random() * 4 + 3, // Larger particles (3-7px instead of 2-5px)
         color: colors[Math.floor(Math.random() * colors.length)]
       })
     }
 
-    let mouseX = displayWidth / 2
-    let mouseY = displayHeight / 2
+    let mouseX = initialWidth / 2
+    let mouseY = initialHeight / 2
     let lastFrameTime = performance.now()
 
     const handleMouseMove = (e) => {
@@ -118,11 +146,11 @@ const LiquidEther = ({
       const deltaTime = currentTime - lastFrameTime
       lastFrameTime = currentTime
 
-      // Use CSS display size for clearing and drawing
+      // Use full document dimensions for clearing and drawing
       const displayWidth = window.innerWidth
-      const displayHeight = window.innerHeight
+      const displayHeight = getFullDocumentHeight()
 
-      // Clear canvas efficiently
+      // Clear canvas efficiently - use full document height
       ctx.clearRect(0, 0, displayWidth, displayHeight)
 
       particles.forEach((particle, i) => {
@@ -142,18 +170,18 @@ const LiquidEther = ({
         particle.x += particle.vx
         particle.y += particle.vy
 
-        // Bounce off edges - use display dimensions
-        const displayWidth = window.innerWidth
-        const displayHeight = window.innerHeight
+        // Bounce off edges - use full document dimensions
+        const fullWidth = window.innerWidth
+        const fullHeight = getFullDocumentHeight()
         
         if (isBounce) {
-          if (particle.x < 0 || particle.x > displayWidth) particle.vx *= -1
-          if (particle.y < 0 || particle.y > displayHeight) particle.vy *= -1
+          if (particle.x < 0 || particle.x > fullWidth) particle.vx *= -1
+          if (particle.y < 0 || particle.y > fullHeight) particle.vy *= -1
         } else {
-          if (particle.x < 0) particle.x = displayWidth
-          if (particle.x > displayWidth) particle.x = 0
-          if (particle.y < 0) particle.y = displayHeight
-          if (particle.y > displayHeight) particle.y = 0
+          if (particle.x < 0) particle.x = fullWidth
+          if (particle.x > fullWidth) particle.x = 0
+          if (particle.y < 0) particle.y = fullHeight
+          if (particle.y > fullHeight) particle.y = 0
         }
 
         // Viscous damping
@@ -162,8 +190,8 @@ const LiquidEther = ({
           particle.vy *= (100 - viscous) / 100
         }
 
-        // Draw connections - optimized with distance check and batched rendering
-        const maxConnectionDist = isMobile ? 100 : 120 // Reduced connection distance
+        // Draw connections - increased distance and opacity for more visibility
+        const maxConnectionDist = isMobile ? 150 : 200 // Increased connection distance
         const maxConnectionDistSq = maxConnectionDist * maxConnectionDist
         
         // Batch line drawing for better performance
@@ -178,12 +206,12 @@ const LiquidEther = ({
 
           if (distSq < maxConnectionDistSq) {
             const dist = Math.sqrt(distSq)
-            const alpha = (1 - dist / maxConnectionDist) * 0.5
+            const alpha = (1 - dist / maxConnectionDist) * 0.8 // Increased from 0.5 to 0.8
             
-            if (alpha > 0.05) {
+            if (alpha > 0.1) { // Lower threshold to show more connections
               ctx.globalAlpha = alpha
               ctx.strokeStyle = particle.color
-              ctx.lineWidth = 1
+              ctx.lineWidth = 1.5 // Slightly thicker lines
               ctx.moveTo(particle.x, particle.y)
               ctx.lineTo(otherParticle.x, otherParticle.y)
               hasLines = true
@@ -195,12 +223,20 @@ const LiquidEther = ({
           ctx.stroke()
         }
 
-        // Draw particle
+        // Draw particle - more visible
         ctx.beginPath()
         ctx.fillStyle = particle.color
-        ctx.globalAlpha = 0.8
+        ctx.globalAlpha = 1.0 // Full opacity for particles
         ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2)
         ctx.fill()
+        
+        // Add glow effect to particles
+        ctx.shadowBlur = 10
+        ctx.shadowColor = particle.color
+        ctx.beginPath()
+        ctx.arc(particle.x, particle.y, particle.radius * 0.6, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.shadowBlur = 0
       })
 
       if (import.meta.env.DEV) {
@@ -218,6 +254,11 @@ const LiquidEther = ({
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('resize', resizeCanvas)
       window.removeEventListener('scroll', resizeCanvas)
+      
+      // Disconnect resize observer
+      if (resizeObserver) {
+        resizeObserver.disconnect()
+      }
       
       // Cancel animation frame
       if (animationId) {
@@ -239,26 +280,38 @@ const LiquidEther = ({
   }, [colors, mouseForce, cursorSize, isViscous, viscous, isBounce])
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="liquid-ether"
+    <div
       style={{
         position: 'fixed',
         top: 0,
         left: 0,
         width: '100vw',
-        height: '100%', // Cover full document height
-        minHeight: '100vh', // At minimum cover viewport
+        height: '100%',
+        minHeight: '100vh',
         pointerEvents: 'none',
         zIndex: 0,
-        opacity: 0.4,
-        mixBlendMode: 'screen',
-        willChange: 'contents',
-        transform: 'translateZ(0)',
-        backfaceVisibility: 'hidden',
-        imageRendering: 'crisp-edges'
+        overflow: 'hidden'
       }}
-    />
+    >
+      <canvas
+        ref={canvasRef}
+        className="liquid-ether"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          pointerEvents: 'none',
+          opacity: 0.7, // Increased from 0.4 to 0.7 for more visibility
+          mixBlendMode: 'screen',
+          willChange: 'contents',
+          transform: 'translateZ(0)',
+          backfaceVisibility: 'hidden',
+          imageRendering: 'crisp-edges'
+        }}
+      />
+    </div>
   )
 }
 

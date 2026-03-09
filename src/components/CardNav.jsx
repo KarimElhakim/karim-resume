@@ -1,57 +1,54 @@
 import { useState, useEffect, useRef } from 'react'
+import * as NavigationMenu from '@radix-ui/react-navigation-menu'
 import './CardNav.css'
 
 const CardNav = ({
   logo,
   logoAlt = 'Logo',
   items = [],
-  baseColor = '#fff',
-  menuColor = '#000',
   buttonBgColor = '#111',
-  buttonTextColor = '#fff',
-  ease = 'power3.out'
+  buttonTextColor = '#fff'
 }) => {
   const [isOpen, setIsOpen] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(null)
   const navRef = useRef(null)
+  const toggleRef = useRef(null)
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (navRef.current && !navRef.current.contains(e.target)) {
         setIsOpen(false)
-        setActiveIndex(null)
       }
     }
-    
     const handleEscape = (e) => {
       if (e.key === 'Escape') {
         setIsOpen(false)
-        setActiveIndex(null)
+        toggleRef.current?.focus()
       }
     }
-    
     document.addEventListener('mousedown', handleClickOutside)
     document.addEventListener('keydown', handleEscape)
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
       document.removeEventListener('keydown', handleEscape)
     }
-  }, [])
+  }, [isOpen])
 
-  const handleLinkClick = () => {
-    setIsOpen(false)
-    setActiveIndex(null)
-  }
+  const prevOpenRef = useRef(isOpen)
+  useEffect(() => {
+    if (prevOpenRef.current && !isOpen) {
+      toggleRef.current?.focus()
+    }
+    prevOpenRef.current = isOpen
+  }, [isOpen])
 
   const [isScrolled, setIsScrolled] = useState(false)
-
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 100)
-    }
+    const handleScroll = () => setIsScrolled(window.scrollY > 100)
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  const handleMobileLinkClick = () => setIsOpen(false)
 
   return (
     <nav ref={navRef} className={`card-nav ${isScrolled ? 'scrolled' : ''}`}>
@@ -62,68 +59,120 @@ const CardNav = ({
           </a>
         )}
         <button
+          ref={toggleRef}
+          type="button"
           className={`card-nav-toggle ${isOpen ? 'active' : ''}`}
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle menu"
+          aria-expanded={isOpen}
         >
-          <span></span>
-          <span></span>
-          <span></span>
+          <span />
+          <span />
+          <span />
         </button>
-        <div className={`card-nav-menu ${isOpen ? 'open' : ''}`}>
-          {items.map((item, index) => (
-            <div
-              key={index}
-              className={`card-nav-item ${activeIndex === index ? 'active' : ''}`}
-              onMouseEnter={() => setActiveIndex(index)}
-              onMouseLeave={() => setActiveIndex(null)}
-            >
-              <a
-                href={index === 0 ? '#home' : index === 1 ? '#experience' : '#contact'}
-                className="card-nav-button"
-                onClick={handleLinkClick}
-                style={{
-                  backgroundColor: activeIndex === index ? item.bgColor : buttonBgColor,
-                  color: activeIndex === index ? item.textColor : buttonTextColor
-                }}
-              >
-                {item.label}
-              </a>
-              {activeIndex === index && item.links && (
-                <div
-                  className="card-nav-dropdown"
-                  style={{
-                    backgroundColor: item.bgColor,
-                    color: item.textColor
-                  }}
+
+        {/* Desktop: Radix Navigation Menu — data-driven only */}
+        <div className="card-nav-desktop">
+          <NavigationMenu.Root orientation="horizontal" className="card-nav-radix">
+            <NavigationMenu.List className="card-nav-radix-list">
+              {items.map((item, index) => (
+                <NavigationMenu.Item key={index} value={item.label} className="card-nav-radix-item">
+                  {item.links && item.links.length > 0 ? (
+                    <>
+                      <NavigationMenu.Trigger
+                        className="card-nav-button card-nav-radix-trigger"
+                        style={{
+                          backgroundColor: buttonBgColor,
+                          color: buttonTextColor
+                        }}
+                      >
+                        {item.label}
+                      </NavigationMenu.Trigger>
+                      <NavigationMenu.Content
+                        className="card-nav-dropdown card-nav-radix-content"
+                        style={{
+                          backgroundColor: item.bgColor,
+                          color: item.textColor
+                        }}
+                      >
+                        <ul className="card-nav-dropdown-list">
+                          {item.links.map((link, linkIndex) => (
+                            <li key={linkIndex}>
+                              <NavigationMenu.Link asChild>
+                                <a
+                                  href={link.href}
+                                  className="card-nav-link"
+                                  target={link.external ? '_blank' : undefined}
+                                  rel={link.external ? 'noopener noreferrer' : undefined}
+                                  aria-label={link.ariaLabel || link.label}
+                                >
+                                  {link.label}
+                                </a>
+                              </NavigationMenu.Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </NavigationMenu.Content>
+                    </>
+                  ) : (
+                    <NavigationMenu.Link asChild>
+                      <a
+                        href={item.href || '#'}
+                        className="card-nav-button"
+                        style={{
+                          backgroundColor: buttonBgColor,
+                          color: buttonTextColor
+                        }}
+                      >
+                        {item.label}
+                      </a>
+                    </NavigationMenu.Link>
+                  )}
+                </NavigationMenu.Item>
+              ))}
+            </NavigationMenu.List>
+            <div className="card-nav-radix-viewport-wrapper">
+              <NavigationMenu.Viewport className="card-nav-radix-viewport" />
+            </div>
+          </NavigationMenu.Root>
+        </div>
+
+        {/* Mobile: custom overlay/sheet — same data */}
+        <div className={`card-nav-mobile ${isOpen ? 'open' : ''}`} aria-hidden={!isOpen}>
+          <div className="card-nav-mobile-inner">
+            {items.map((item, index) => (
+              <div key={index} className="card-nav-mobile-item">
+                <a
+                  href={item.href || '#'}
+                  className="card-nav-mobile-head"
+                  style={{ color: item.textColor }}
+                  onClick={handleMobileLinkClick}
                 >
-                  {item.links.map((link, linkIndex) => {
-                    let href = `#${link.label.toLowerCase().replace(/\s+/g, '-')}`
-                    if (link.label === 'Email') href = 'mailto:karimali1896@gmail.com?subject=Hi%20There&body=Hi%20Karim,'
-                    if (link.label === 'LinkedIn') href = 'https://www.linkedin.com/in/karim-elhakim-200725104/'
-                    if (link.label === 'GitHub') href = 'https://github.com/KarimElhakim'
-                    if (link.label === 'Work History') href = '#experience'
-                    if (link.label === 'Projects') href = '#projects'
-                    if (link.label === 'About') href = '#home'
-                    if (link.label === 'Skills') href = '#home'
-                    return (
+                  {item.label}
+                </a>
+                {item.links && item.links.length > 0 && (
+                  <div
+                    className="card-nav-mobile-links"
+                    style={{ backgroundColor: item.bgColor, color: item.textColor }}
+                  >
+                    {item.links.map((link, linkIndex) => (
                       <a
                         key={linkIndex}
-                        href={href}
+                        href={link.href}
                         className="card-nav-link"
-                        onClick={handleLinkClick}
+                        onClick={handleMobileLinkClick}
                         aria-label={link.ariaLabel || link.label}
-                        target={link.label === 'LinkedIn' || link.label === 'GitHub' ? '_blank' : undefined}
-                        rel={link.label === 'LinkedIn' || link.label === 'GitHub' ? 'noopener noreferrer' : undefined}
+                        target={link.external ? '_blank' : undefined}
+                        rel={link.external ? 'noopener noreferrer' : undefined}
                       >
                         {link.label}
                       </a>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-          ))}
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </nav>
@@ -131,4 +180,3 @@ const CardNav = ({
 }
 
 export default CardNav
-

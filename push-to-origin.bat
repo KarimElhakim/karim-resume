@@ -1,9 +1,10 @@
 @echo off
+REM Pushes main to origin. GitHub Pages deployment is via GitHub Actions (see .github/workflows/deploy.yml).
 echo ========================================
-echo  Deploy Resume Website to GitHub
+echo  Push to origin (karim-resume)
 echo ========================================
 echo.
-echo Step 1: Create a GitHub repository
+echo Step 1: Create a GitHub repository (if needed)
 echo -----------------------------------
 echo 1. Go to: https://github.com/new
 echo 2. Repository name: karim-resume
@@ -30,15 +31,13 @@ echo Pushing to GitHub...
 git push -u origin main
 echo.
 echo ========================================
-echo  Deployment Complete!
+echo  Push complete.
 echo ========================================
 echo.
-echo Next steps:
+echo Site deploys via GitHub Actions. After push:
 echo 1. Go to: https://github.com/%GITHUB_USERNAME%/karim-resume/settings/pages
 echo 2. Under "Source", select "GitHub Actions"
 echo 3. Wait 1-2 minutes for deployment
-echo 4. Your site will be live at:
-echo    https://%GITHUB_USERNAME%.github.io/karim-resume/
+echo 4. Site will be at: https://%GITHUB_USERNAME%.github.io/karim-resume/
 echo.
 pause
-

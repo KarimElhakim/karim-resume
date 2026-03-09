@@ -1,0 +1,120 @@
+.challenge-rail-wrapper {
+  width: 100%;
+  overflow: hidden;
+}
+
+.challenge-rail {
+  display: flex;
+  gap: var(--space-6);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--space-2) 0;
+}
+
+.challenge-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.challenge-card {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  width: min(360px, 85vw);
+  padding: var(--space-8);
+  background: rgba(20, 20, 20, 0.85);
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+.challenge-card-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--sec);
+  opacity: 0.7;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.challenge-card-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.challenge-card-title {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: -0.5px;
+  margin: 0;
+  line-height: var(--leading-tight);
+}
+
+.challenge-card-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.challenge-card-list li {
+  display: flex;
+  align-items: flex-start;
+  color: var(--white-icon);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.challenge-card-list .bullet {
+  color: var(--white-icon);
+  padding-right: var(--space-3);
+  flex-shrink: 0;
+}
+
+@media (min-width: 769px) {
+  .challenge-card {
+    width: 380px;
+  }
+}
+
+@media (max-width: 768px) {
+  .challenge-card {
+    width: min(85vw, 360px);
+    padding: var(--space-6);
+  }
+
+  .challenge-card-title {
+    font-size: 1.5rem;
+  }
+
+  .challenge-card-list li {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .challenge-card {
+    width: min(90vw, 340px);
+    padding: var(--space-5);
+  }
+
+  .challenge-card-title {
+    font-size: 1.25rem;
+  }
+
+  .challenge-card-list li {
+    font-size: 0.85rem;
+  }
+}

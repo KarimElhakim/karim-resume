@@ -46,6 +46,11 @@
   z-index: 1001;
 }
 
+.card-nav-toggle:focus-visible {
+  outline: 2px solid var(--accent, #5227FF);
+  outline-offset: 4px;
+}
+
 .card-nav-toggle span {
   width: 25px;
   height: 2px;
@@ -65,14 +70,67 @@
   transform: rotate(-45deg) translate(7px, -6px);
 }
 
-.card-nav-menu {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
+/* Desktop: Radix Navigation Menu */
+.card-nav-desktop {
+  display: none;
 }
 
-.card-nav-item {
+.card-nav-radix {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.card-nav-radix-list {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.card-nav-radix-item {
+  list-style: none;
+}
+
+.card-nav-radix-trigger {
+  font: inherit;
+}
+
+.card-nav-radix-viewport-wrapper {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: var(--space-2);
+  width: 100%;
+}
+
+.card-nav-radix-viewport {
+  position: relative;
+  width: var(--radix-navigation-menu-viewport-width, 100%);
+  height: var(--radix-navigation-menu-viewport-height, 0);
+  transition: width 0.2s ease, height 0.2s ease;
+}
+
+.card-nav-radix-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 200px;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.card-nav-dropdown-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .card-nav-button {
@@ -87,27 +145,11 @@
   display: inline-block;
 }
 
-.card-nav-dropdown {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 0;
-  min-width: 200px;
-  padding: 1rem;
-  border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-  animation: fadeInDown 0.3s ease;
+.card-nav-button:focus-visible {
+  outline: 2px solid var(--accent, #5227FF);
+  outline-offset: 2px;
 }
 
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
 .card-nav-link {
   display: block;
@@ -122,35 +164,81 @@
   background-color: rgba(255, 255, 255, 0.1);
 }
 
+.card-nav-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Mobile: custom overlay/sheet */
+.card-nav-mobile {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(10, 10, 10, 0.98);
+  backdrop-filter: blur(20px);
+  transform: translateX(100%);
+  transition: transform var(--duration-normal) var(--ease-out);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-nav-mobile.open {
+  transform: translateX(0);
+  display: flex;
+  pointer-events: auto;
+}
+
+.card-nav-mobile-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8);
+}
+
+.card-nav-mobile-item {
+  text-align: center;
+}
+
+.card-nav-mobile-head {
+  display: block;
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-semibold);
+  color: inherit;
+  text-decoration: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.card-nav-mobile-head:hover,
+.card-nav-mobile-head:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.card-nav-mobile-links {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (min-width: 769px) {
+  .card-nav-desktop {
+    display: block;
+  }
+}
+
 @media (max-width: 768px) {
   .card-nav-toggle {
     display: flex;
-  }
-
-  .card-nav-menu {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: rgba(10, 10, 10, 0.98);
-    backdrop-filter: blur(20px);
-    transform: translateX(100%);
-    transition: transform 0.3s ease;
-    gap: 2rem;
-  }
-
-  .card-nav-menu.open {
-    transform: translateX(0);
-  }
-
-  .card-nav-dropdown {
-    position: static;
-    margin-top: 1rem;
-    box-shadow: none;
   }
 }
 

@@ -23,6 +23,7 @@ const TechStackCarousel = () => {
     { node: <SiVite style={{ color: '#646CFF' }} />, title: 'Vite', href: 'https://vitejs.dev' },
     { node: <SiJavascript style={{ color: '#F7DF1E' }} />, title: 'JavaScript', href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript' },
     { node: <SiPython style={{ color: '#3776AB' }} />, title: 'Python', href: 'https://www.python.org' },
+    { src: `${import.meta.env.BASE_URL}firecrawl-logo.svg`, alt: 'Firecrawl', title: 'Firecrawl', href: 'https://firecrawl.dev' },
     { node: <SiNodedotjs style={{ color: '#339933' }} />, title: 'Node.js', href: 'https://nodejs.org' },
     { node: <SiExpress style={{ color: '#000000' }} />, title: 'Express', href: 'https://expressjs.com' },
     { node: <SiHtml5 style={{ color: '#E34F26' }} />, title: 'HTML5', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML' },

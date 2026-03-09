@@ -91,8 +91,7 @@ class ComponentCoordinator {
 
 export const componentCoordinator = new ComponentCoordinator();
 
-// Monitor performance every second
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
   setInterval(() => {
     componentCoordinator.monitorPerformance();
     componentCoordinator.optimizeForPerformance();

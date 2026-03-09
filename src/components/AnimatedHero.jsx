@@ -44,7 +44,7 @@ const AnimatedHero = () => {
           </h1>
           <h2 className="hero-subtitle-main">
             <Shuffle
-              text="Software Engineer & AI Specialist"
+              text=".NET & Backend Engineer | AI Specialist"
               shuffleDirection="right"
               duration={0.35}
               animationMode="evenodd"
@@ -59,7 +59,7 @@ const AnimatedHero = () => {
           </h2>
           <p className="hero-description-main">
             <Shuffle
-              text="Software Engineer | Backend Developer | AI Specialist | B.Sc. Mechatronics Engineering | M.Sc. Artificial Intelligence"
+              text=".NET & Backend | AI & ML | M.Sc. Artificial Intelligence | B.Sc. Mechatronics Engineering"
               shuffleDirection="right"
               duration={0.35}
               animationMode="evenodd"
